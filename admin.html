@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Kantin Gian</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports": {"firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/database": "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<style>
+:root{--bg:#0a0a0a;--card:#1a1a1a;--yellow:#fbbf24;--text:#fff;--muted:#888;--radius:16px;--font:'Poppins',sans-serif;--green:#2ecc71}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font)}
+.hidden{display:none!important}
+.container{max-width:600px;margin:0 auto;padding:16px;padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+header h1{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+.head-right{display:flex;gap:16px;align-items:center}
+.head-icon{font-size:22px;cursor:pointer;opacity:.8;transition:.2s}
+.head-icon:active{transform:scale(.8);opacity:1}
+.logout{font-size:12px;color:var(--muted);cursor:pointer}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;animation:fadeUp.4s}
+.input,button,select{width:100%;padding:14px;border-radius:12px;border:0;background:#2a2a2a;color:var(--text);font-family:var(--font);font-size:14px;margin-bottom:10px}
+button{background:var(--yellow);color:#000;font-weight:700;cursor:pointer;transition:transform.15s,opacity.2s}
+button:active{transform:scale(.95);opacity:.8}
+.menu-item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:12px;cursor:pointer;transition:transform.15s,background.2s;will-change:transform;opacity:0;animation:fadeUp.4s ease forwards}
+.menu-item:active{transform:scale(.97);background:#222}
+.menu-item img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.menu-item h4{margin:0;font-size:15px}
+.menu-item p{margin:4px 0 0;color:var(--yellow);font-weight:600;font-size:14px}
+.danger{background:#e74c3c;color:#fff;padding:8px 12px;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-left:auto;cursor:pointer;border:0;flex-shrink:0}
+.notif{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#000;padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:999;animation:pop.3s}
+.badge{background:var(--yellow);color:#000;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid #2a2a2a}
+.nav button{flex:1;background:transparent;color:var(--muted);border:0;padding:14px;font-weight:600;border-radius:0}
+.nav button.active{color:var(--yellow)}
+.login-box{max-width:400px;margin:20vh auto 0;padding:24px;background:var(--card);border-radius:var(--radius);animation:fadeUp.4s}
+.login-box h2{text-align:center;margin-bottom:16px;color:var(--yellow)}
+.err{color:#e74c3c;font-size:12px;text-align:center;margin-top:8px}
+.order-card{display:flex;gap:12px;align-items:center}
+.order-info{flex:1}
+.order-top{display:flex;justify-content:space-between;align-items:start}
+.status{font-size:11px;padding:4px 8px;border-radius:999px;font-weight:700}
+.status.baru{background:var(--yellow);color:#000}
+.status.selesai{background:var(--green);color:#000}
+.small{font-size:12px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;transition:background.3s}
+.overlay.show{display:flex;background:rgba(0,0,0,.8)}
+.sheet{background:var(--card);width:100%;max-width:400px;border-radius:var(--radius);padding:20px;max-height:90vh;overflow:auto;transform:scale(.9);transition:.25s}
+.overlay.show.sheet{transform:scale(1)}
+.sheet img{width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.row b{color:var(--yellow)}
+.item-list{background:#2a2a2a;border-radius:12px;padding:12px;margin:12px 0}
+.item-list div{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.btn-selesai{background:var(--green);color:#fff;padding:14px;border:0;border-radius:12px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:var(--card);padding:16px;border-radius:var(--radius);text-align:center}
+.stat-card h3{font-size:24px;color:var(--yellow);margin-bottom:4px}
+.stat-card p{font-size:12px;color:var(--muted)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:translateX(-50%) scale(0)}60%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(1)}}
+@media print{.no-print{display:none!important}body{background:#fff;color:#000}.sheet{box-shadow:none;padding:0}}
+</style>
+</head>
+<body>
+<audio id="ting" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<div id="notif" class="notif">🔔 Pesanan Baru Masuk!</div>
+<div id="loginPage" class="login-box"><h2>Admin Kantin Gian</h2><input id="email" class="input" type="email" placeholder="Email Admin"><input id="pass" class="input" type="password" placeholder="Password"><button id="btnLogin">Masuk</button><p id="err" class="err"></p></div>
+<div id="adminPage" class="hidden">
+  <div class="container">
+    <header>
+      <h1>Kantin Gian <span class="badge hidden" id="jmlBaru">0</span></h1>
+      <div class="head-right">
+        <div class="head-icon" id="btnSound">🔊</div>
+        <div class="head-icon" onclick="location.href='index.html'">🏪</div>
+        <div class="logout" id="btnLogout">Keluar</div>
+      </div>
+    </header>
+    <div id="menuTab">
+      <div class="card"><h3 style="margin-bottom:12px">Tambah Menu</h3><input id="mNama" class="input" placeholder="Nama Menu"><input id="mHarga" class="input" type="number" placeholder="Harga"><input id="mImg" class="input" placeholder="URL Gambar"><select id="mKat" class="input"><option>Makanan</option><option>Minuman</option><option>Cemilan</option><option>Makanan Berat</option></select><button id="btnAdd">+ Tambah Menu</button><p id="msg" style="font-size:12px;margin-top:8px;color:var(--yellow)"></p></div>
+      <div id="menuList"></div>
+    </div>
+    <div id="orderTab" class="hidden">
+      <div class="stats"><div class="stat-card"><h3 id="omzetHari">Rp 0</h3><p>Omzet Hari Ini</p></div><div class="stat-card"><h3 id="jmlHari">0</h3><p>Pesanan Hari Ini</p></div></div>
+      <div id="orderList"></div>
+    </div>
+  </div>
+  <div class="nav no-print"><button class="active" data-tab="menuTab">Menu</button><button data-tab="orderTab">Pesanan</button></div>
+</div>
+<div class="overlay" id="detailOverlay"><div class="sheet" id="detailSheet"></div></div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
+import { getDatabase, ref, set, push, onValue, remove, update } from "firebase/database";
+const firebaseConfig = {apiKey: "AIzaSyCwXeqFyf6SFr8GmJVssbZp94hEu6rFFAA",authDomain: "kantingian.firebaseapp.com",databaseURL: "https://kantingian-default-rtdb.us-central1.firebasedatabase.app"};
+const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getDatabase(app);
+const $ = s => document.querySelector(s); const fmt = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
+let ordersData = {}; let lastOrderCount = 0; let soundOn = true;
+
+onAuthStateChanged(auth, user => {if(user){ $("#loginPage").classList.add('hidden'); $("#adminPage").classList.remove('hidden'); loadData(); }else{ $("#adminPage").classList.add('hidden'); $("#loginPage").classList.remove('hidden'); }});
+$("#btnLogin").onclick = async () => { try{ await signInWithEmailAndPassword(auth, $("#email").value, $("#pass").value); } catch(e){ $("#err").textContent = 'Login gagal'; } }
+$("#btnLogout").onclick = () => signOut(auth);
+$("#btnSound").onclick = () => {soundOn=!soundOn; $("#btnSound").textContent=soundOn?'🔊':'🔇';}
+
+document.querySelectorAll('.nav button').forEach(b=>{b.onclick = () => {document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); $("#menuTab").classList.add('hidden'); $("#orderTab").classList.add('hidden'); $("#"+b.dataset.tab).classList.remove('hidden');}})
+
+function loadData(){
+  $("#btnAdd").onclick = async () => {const nama = $("#mNama").value.trim(); const harga = +$("#mHarga").value; if(!nama||!harga) return $("#msg").textContent = "Isi nama & harga dulu"; await set(push(ref(db,'menu')),{nama,harga,img:$("#mImg").value||'',kat:$("#mKat").value}); $("#mNama").value="";$("#mHarga").value="";$("#mImg").value=""; $("#msg").textContent = "Berhasil!";}
+  window.deleteMenu = async (id) => { if(confirm("Hapus?")) await remove(ref(db,`menu/${id}`)); }
+  onValue(ref(db,'menu'),snap=>{const menu = snap.val()||{}; $("#menuList").innerHTML = Object.entries(menu).map(([id,m],i)=>{const img = m.img || 'https://via.placeholder.com/64/1a1a1a/fbbf24?text=No'; return `<div class="menu-item" style="animation-delay:${i*40}ms"><img src="${img}" loading="lazy"><div><h4>${m.nama}</h4><p>${fmt(m.harga)}</p><small class="small">${m.kat}</small></div><button class="danger" onclick="event.stopPropagation();deleteMenu('${id}')">-</button></div>`;}).join('') || '<p style="color:var(--muted);text-align:center;margin-top:20px">Belum ada menu</p>';});
+  onValue(ref(db,'orders'),snap=>{
+    ordersData = snap.val()||{};
+    const orderArr = Object.entries(ordersData).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+    const hariIni = new Date().toDateString();
+    const ordersHari = orderArr.filter(o=>new Date(o[1].createdAt).toDateString()===hariIni);
+    $("#omzetHari").textContent = fmt(ordersHari.reduce((a,b)=>a+b[1].total,0));
+    $("#jmlHari").textContent = ordersHari.length;
+    const baru = orderArr.filter(o=>o[1].status==='Baru').length;
+    $("#jmlBaru").textContent = baru; $("#jmlBaru").classList.toggle('hidden', baru==0);
+    if(orderArr.length > lastOrderCount && baru > 0 && soundOn){ $("#ting").play().catch(()=>{}); $("#notif").style.display='block'; setTimeout(()=>$("#notif").style.display='none', 3000); }
+    lastOrderCount = orderArr.length;
+    $("#orderList").innerHTML = orderArr.map(([id,o],i)=>{const waktu = new Date(o.createdAt).toLocaleString('id-ID',{hour:'2-digit',minute:'2-digit'}); const img = o.items?.[0]?.img || 'https://via.placeholder.com/64/1a1a1a/fbbf24?text=No';
+          const listSingkat = o.items?.map(i=>`${i.nama} x${i.qty}`).join(', ') || '-';
+      return `<div class="menu-item order-card" style="animation-delay:${i*40}ms" onclick="openDetail('${id}')"><img src="${img}"><div class="order-info"><div class="order-top"><div><h4>${o.nama}</h4><p>${fmt(o.total)}</p></div><div class="status ${o.status==='Baru'?'baru':'selesai'}">${o.status}</div></div><div class="small">${listSingkat}<br>${waktu} | ${o.lokasi}</div></div></div>`;
+    }).join('') || '<p style="color:var(--muted);text-align:center;margin-top:20px">Belum ada pesanan</p>';
+  });
+}
+window.openDetail = (id) => {
+  const o = ordersData[id]; if(!o) return;
+  const waktu = new Date(o.createdAt).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  const img = o.items?.[0]?.img || 'https://via.placeholder.com/400x180/1a1a1a/fbbf24?text=No';
+  const itemsHtml = o.items?.map(i=>`<div><span>${i.nama} <small class="small">(${i.kat||'-'})</small> x${i.qty}</span><span>${fmt(i.harga*i.qty)}</span></div>`).join('') || '-';
+  $("#detailSheet").innerHTML = `
+    <div class="no-print" style="text-align:right;margin-bottom:8px"><button onclick="window.print()" style="width:auto;padding:8px 12px;font-size:12px">🖨️ Cetak</button></div>
+    <img src="${img}">
+    <h3 style="text-align:center;margin-bottom:12px">KANTIN GIAN</h3>
+    <div class="row"><span>No. Pesanan</span><b>#${id.slice(-5)}</b></div>
+    <div class="row"><span>Nama Pemesan</span><b>${o.nama}</b></div>
+    <div class="row"><span>Antar Ke</span><b>📍 ${o.lokasi}</b></div>
+    <div class="row"><span>Keterangan</span><b>${o.keterangan||'-'}</b></div>
+    <div class="row"><span>Waktu</span><span>${waktu}</span></div>
+    <div class="row"><span>Status</span><span class="status ${o.status==='Baru'?'baru':'selesai'}">${o.status}</span></div>
+    <hr style="border:0;border-top:1px dashed #555;margin:12px 0">
+    <b>Detail Pesanan:</b>
+    <div class="item-list">${itemsHtml}</div>
+    <div class="row" style="font-size:16px"><span>Total</span><b>${fmt(o.total)}</b></div>
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted)" class="no-print">Terima Kasih!</div>
+    ${o.status==='Baru'? `<button class="btn-selesai no-print" onclick="selesai('${id}');closeDetail()">✓ Tandai Selesai</button>` : ''}
+    <button onclick="closeDetail()" class="no-print" style="background:#2a2a2a;color:#fff;margin-top:8px">Tutup</button>
+  `;
+  $("#detailOverlay").classList.add('show');
+}
+window.closeDetail = () => $("#detailOverlay").classList.remove('show');
+$("#detailOverlay").onclick = (e) => { if(e.target.id==='detailOverlay') closeDetail(); }
+window.selesai = async (id) => { await update(ref(db,`orders/${id}`),{status:'Selesai'}); }
+</script>
+</body>
+</html>

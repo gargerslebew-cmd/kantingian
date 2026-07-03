@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kantin Gian | SMK N 1 Gian</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports": {"firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/database": "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"}}</script>
+<style>
+:root{--bg:#0a0a0a;--card:#1a1a1a;--yellow:#fbbf24;--text:#fff;--muted:#888;--radius:16px;--font:'Poppins',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:var(--font)}
+.container{max-width:600px;margin:0 auto;padding:16px;padding-bottom:100px}
+.hidden{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.head-title{font-weight:700;font-size:22px}
+.head-icon{font-size:20px;cursor:pointer}
+.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.input,textarea,button,select{width:100%;padding:14px;border-radius:12px;border:0;background:#2a2a2a;color:var(--text);font-family:var(--font);font-size:14px;margin-bottom:10px}
+button{background:var(--yellow);color:#000;font-weight:700;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}
+.menu-item{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;cursor:pointer;opacity:0;animation:fadeUp .4s ease forwards}
+.menu-item img{width:96px;height:96px;border-radius:16px;object-fit:cover}
+.menu-item h4{margin:0;font-size:16px;font-weight:600;color:var(--text)}
+.menu-item p{margin:6px 0 0;color:var(--yellow);font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 16px;background:#2a2a2a;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
+.tab.active{background:var(--yellow);color:#000;font-weight:700}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--yellow);color:#000;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.cart-btn{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:24px;border:0;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0);display:none;align-items:flex-end;z-index:99}
+.overlay.show{display:flex;background:rgba(0,0,0,.8)}
+.sheet{background:var(--card);width:100%;max-height:85vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;transform:translateY(100%);transition:transform .35s}
+.overlay.show .sheet{transform:translateY(0)}
+.loc-option{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #2a2a2a;cursor:pointer;border-radius:12px}
+.loc-option:last-child{border:0}
+.loc-option input[type=radio]{accent-color:var(--yellow);width:20px;height:20px}
+.step{display:none}
+.step.active{display:block;animation:slideIn .3s}
+.cart-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:12px;background:#2a2a2a;border-radius:12px}
+.qty-btn{width:32px;height:32px;border-radius:50%;background:#333;border:0;color:#fff;font-size:18px}
+.alamat-box{background:#2a2a2a;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;animation:fadeIn .3s}
+.alamat-box button{background:transparent;color:var(--yellow);padding:6px 12px;font-size:12px;width:auto;margin:0;border:1px solid var(--yellow)}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.popup.show{display:flex;animation:fade .2s}
+.popup-box{background:var(--card);width:100%;max-width:400px;border-radius:var(--radius);padding:20px}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--yellow);color:#000;padding:12px 20px;border-radius:999px;font-weight:600;z-index:999;transition:.4s;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.skeleton{width:100%;height:108px;background:linear-gradient(90deg,#1a1a1a,#2a2a2a,#1a1a1a);background-size:200% 100%;border-radius:var(--radius);margin-bottom:12px;animation:shimmer 1.5s infinite}
+.empty{color:var(--muted);text-align:center;padding:60px 20px}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div class="container">
+  <header><div class="head-title">Kantin Gian</div><div class="head-icon" onclick="location.href='admin.html'">⚙️</div></header>
+  <div class="sub">SMK Negeri 1 Gian</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="menuList"></div>
+</div>
+<button class="cart-btn hidden" id="btnCart">🛒<span class="badge hidden" id="jmlCart">0</span></button>
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div id="step1" class="step active">
+      <h3 style="margin-bottom:12px">Keranjang</h3>
+      <div id="cartList"></div>
+      <hr style="border:0;border-top:1px solid #2a2a2a;margin:12px 0">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:16px"><span>Total</span><span id="totalCart"></span></div>
+      <button id="btnLanjut">Checkout</button>
+      <button onclick="closeCart()" style="background:#2a2a2a;color:#fff">Batal</button>
+    </div>
+    <div id="step2" class="step">
+      <h3 style="margin-bottom:12px">Data Pengantaran</h3>
+      <input id="nama" class="input" placeholder="Nama Pemesan">
+      <p style="font-size:13px;color:var(--muted);margin:12px 0 4px">Pilih Lokasi</p>
+      <div style="background:#2a2a2a;border-radius:12px;margin-bottom:10px;padding:4px">
+        <label class="loc-option"><span>🏫 Antar ke Sekolah</span><input type="radio" name="lok" value="Sekolah"></label>
+        <label class="loc-option"><span>🏠 Antar ke Rumah</span><input type="radio" name="lok" value="Rumah"></label>
+      </div>
+
+      <!-- BARU: PILIHAN SEKOLAH -->
+      <div id="sekolahBox" class="hidden" style="background:#2a2a2a;border-radius:12px;margin-bottom:10px;padding:4px">
+        <label class="loc-option"><span>🏫 Kantin</span><input type="radio" name="lokSekolah" value="Kantin"></label>
+        <label class="loc-option"><span>📚 Kelas</span><input type="radio" name="lokSekolah" value="Kelas"></label>
+        <label class="loc-option"><span>⚽ Lapangan</span><input type="radio" name="lokSekolah" value="Lapangan"></label>
+        <label class="loc-option"><span>🚻 WC Sekolah</span><input type="radio" name="lokSekolah" value="WC Sekolah"></label>
+        <label class="loc-option"><span>📖 Perpustakaan</span><input type="radio" name="lokSekolah" value="Perpustakaan"></label>
+        <label class="loc-option"><span>🛍️ Bawa Ke Kantin</span><input type="radio" name="lokSekolah" value="Bawa Ke Kantin"></label>
+      </div>
+
+      <!-- BARU: INPUT KELAS -->
+      <input id="detailKelas" class="input hidden" placeholder="Kelas berapa? Contoh: X-12 RPL">
+
+      <!-- BARU: ALAMAT RUMAH + WA -->
+      <div id="rumahBox" class="hidden">
+        <div id="alamatBox" class="alamat-box"><div><span>Alamat Rumah</span><br><b id="alamatText">Belum diisi</b></div><button onclick="openPopup()">Isi</button></div>
+        <input id="noWa" class="input" type="tel" placeholder="No WA Aktif: 08xxxxxxxxxx">
+      </div>
+
+      <textarea id="ket" placeholder="Keterangan Pesanan: Pedes, Gak pake saos, dll"></textarea>
+      <button id="btnBayar">Pesan Sekarang</button>
+      <button onclick="backStep()" style="background:#2a2a2a;color:#fff">Kembali</button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP ALAMAT RUMAH -->
+<div class="popup" id="popupRumah"><div class="popup-box"><h3 style="margin-bottom:12px">🏠 Alamat Lengkap Rumah</h3><textarea id="alamatRumah" placeholder="Contoh: Jl. Mawar No. 12, RT 03 RW 05, Gang Melati"></textarea><button id="btnSimpanAlamat">Simpan Alamat</button><button onclick="closePopup()" style="background:#2a2a2a;color:#fff">Batal</button></div></div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getDatabase, ref, onValue, set, push } from "firebase/database";
+const firebaseConfig = {apiKey: "AIzaSyCwXeqFyf6SFr8GmJVssbZp94hEu6rFFAA",authDomain: "kantingian.firebaseapp.com",databaseURL: "https://kantingian-default-rtdb.us-central1.firebasedatabase.app"};
+const app = initializeApp(firebaseConfig); const db = getDatabase(app);
+const $ = s => document.querySelector(s); const fmt = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
+let menu=[], cart=[], alamatRumah='', noWa='';
+
+function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+$("#menuList").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+
+onValue(ref(db,'menu'),snap=>{
+  menu = snap.val()? Object.entries(snap.val()).map(([id,m])=>({id,...m})) : [];
+  if(menu.length===0) return $("#menuList").innerHTML = '<div class="empty">Belum ada menu. Tambah di admin dulu.</div>';
+  renderTabs(); renderMenu();
+});
+
+function renderTabs(){
+  const kat = ['Semua',...new Set(menu.map(m=>m.kat))];
+  $("#tabs").innerHTML = kat.map((k,i)=>`<div class="tab ${i===0?'active':''}" data-kat="${k}">${k}</div>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');renderMenu(t.dataset.kat);});
+}
+
+function renderMenu(kat='Semua'){
+  const data = kat==='Semua'?menu:menu.filter(m=>m.kat===kat);
+  $("#menuList").innerHTML = data.map((m,i)=>`<div class="menu-item" style="animation-delay:${i*40}ms" onclick="addCart('${m.id}')"><img src="${m.img||'https://via.placeholder.com/96/1a1a1a/fbbf24?text=No'}" loading="lazy"><div><h4>${m.nama}</h4><p>${fmt(m.harga)}</p><small>${m.kat}</small></div></div>`).join('');
+}
+
+window.addCart = id => {
+  const item = menu.find(m=>m.id===id); if(!item) return;
+  const c = cart.find(x=>x.id===id); c?c.qty++:cart.push({...item,qty:1});
+  updateCart(); showToast(item.nama+' ditambah'); if(navigator.vibrate) navigator.vibrate(50);
+}
+window.changeQty = (id,delta) => {const c = cart.find(x=>x.id===id); if(!c) return; c.qty+=delta; if(c.qty<=0) cart = cart.filter(x=>x.id!==id); updateCart();}
+function updateCart(){
+  const jml = cart.reduce((a,b)=>a+b.qty,0);
+  $("#jmlCart").textContent=jml; 
+  $("#jmlCart").classList.toggle('hidden',jml===0); 
+  $("#btnCart").classList.toggle('hidden',jml===0);
+  if(jml===0) return $("#cartList").innerHTML = '<div class="empty">Keranjang kosong</div>';
+  $("#cartList").innerHTML = cart.map(c=>`<div class="cart-row"><div><b>${c.nama}</b><br><small style="color:var(--yellow)">${fmt(c.harga)}</small></div><div style="display:flex;align-items:center;gap:8px"><button class="qty-btn" onclick="changeQty('${c.id}',-1)">-</button><span>${c.qty}</span><button class="qty-btn" onclick="changeQty('${c.id}',1)">+</button></div></div>`).join('');
+  $("#totalCart").textContent = fmt(cart.reduce((a,b)=>a+b.harga*b.qty,0));
+}
+$("#btnCart").onclick = () => { $("#overlay").classList.add('show'); $("#step1").classList.add('active'); $("#step2").classList.remove('active'); }
+window.closeCart = () => $("#overlay").classList.remove('show');
+$("#btnLanjut").onclick = () => { $("#step1").classList.remove('active'); $("#step2").classList.add('active'); }
+window.backStep = () => { $("#step2").classList.remove('active'); $("#step1").classList.add('active'); }
+
+window.openPopup = () => { $("#alamatRumah").value = alamatRumah; $("#popupRumah").classList.add('show'); }
+window.closePopup = () => $("#popupRumah").classList.remove('show');
+$("#btnSimpanAlamat").onclick = () => {alamatRumah = $("#alamatRumah").value.trim(); if(!alamatRumah) return showToast('Isi alamat dulu'); $("#alamatText").textContent = alamatRumah; closePopup();}
+
+// LOGIC BARU SEKOLAH/RUMAH
+document.querySelectorAll('input[name=lok]').forEach(r=>{
+  r.onchange=()=>{
+    if(r.value==='Sekolah'){
+      $("#sekolahBox").classList.remove('hidden');
+      $("#rumahBox").classList.add('hidden');
+      $("#detailKelas").classList.add('hidden');
+    }else{
+      $("#rumahBox").classList.remove('hidden');
+      $("#sekolahBox").classList.add('hidden');
+      $("#detailKelas").classList.add('hidden');
+    }
+  }
+});
+document.querySelectorAll('input[name=lokSekolah]').forEach(r=>{
+  r.onchange=()=>{
+    $("#detailKelas").classList.toggle('hidden', r.value!=='Kelas');
+  }
+});
+
+$("#btnBayar").onclick = async () => {
+  const nama = $("#nama").value.trim(); 
+  const jenisLok = document.querySelector('input[name=lok]:checked')?.value; 
+  if(!nama) return showToast('Isi nama dulu');
+  if(!jenisLok) return showToast('Pilih lokasi dulu');
+
+  let lokasiFinal = '';
+  if(jenisLok==='Sekolah'){
+    const lokSekolah = document.querySelector('input[name=lokSekolah]:checked')?.value;
+    if(!lokSekolah) return showToast('Pilih detail lokasi sekolah');
+    if(lokSekolah==='Kelas'){
+      const kelas = $("#detailKelas").value.trim();
+      if(!kelas) return showToast('Isi kelas berapa');
+      lokasiFinal = `Sekolah - Kelas ${kelas}`;
+    }else{
+      lokasiFinal = `Sekolah - ${lokSekolah}`;
+    }
+  }else{
+    noWa = $("#noWa").value.trim();
+    if(!alamatRumah) return showToast('Isi alamat rumah dulu');
+    if(!noWa || noWa.length<10) return showToast('Isi No WA yang benar');
+    lokasiFinal = `Rumah - ${alamatRumah} | WA: ${noWa}`;
+  }
+
+  await set(push(ref(db,'orders')),{nama,lokasi:lokasiFinal,keterangan:$("#ket").value||'-',status:'Baru',items:cart,total:cart.reduce((a,b)=>a+b.harga*b.qty,0),createdAt:Date.now()});
+  showToast('Pesanan masuk!'); cart=[]; updateCart(); closeCart(); 
+  $("#nama").value=''; $("#ket").value=''; $("#detailKelas").value=''; $("#noWa").value=''; alamatRumah=''; 
+  $("#alamatText").textContent='Belum diisi'; 
+  document.querySelectorAll('input[name=lok],input[name=lokSekolah]').forEach(x=>x.checked=false);
+  $("#sekolahBox").classList.add('hidden'); $("#rumahBox").classList.add('hidden'); $("#detailKelas").classList.add('hidden');
+}
+</script>
+</body>
+</html>
